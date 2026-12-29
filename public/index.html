@@ -52,10 +52,20 @@
       top: -40px;
       left: -8%;
       width: 116%;
-      height: 410px;
+      height: 430px;
       background: linear-gradient(118deg, #0b1a3d 0%, #11285e 62%, #0b1a3d 100%);
       transform: rotate(-3.2deg);
       transform-origin: top left;
+    }
+
+    @media (max-width: 860px) {
+      .navy-diagonal-band {
+        height: 540px;
+      }
+      .amber-hex-hero {
+        top: 410px;
+        right: -50px;
+      }
     }
 
     .amber-hex-hero {
@@ -322,6 +332,7 @@
     .kpi-cell:last-child { border-right: 0; }
 
     @media (max-width: 720px) {
+      .kpi-cell { padding: 14px; }
       .kpi-cell:nth-child(2n) { border-right: 0; }
       .kpi-cell:nth-child(1), .kpi-cell:nth-child(2) { border-bottom: 1px solid rgba(11, 26, 61, 0.12); }
     }
