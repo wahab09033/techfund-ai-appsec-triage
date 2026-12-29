@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TECHFUND · Hi AUDIT | AI AppSec Triage &amp; Remediation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #fbf5eb;
+      --navy: #0b1a3d;
+      --navy-soft: #26365c;
+      --navy-muted: #526080;
+      --amber: #ff9e00;
+      --amber-deep: #9c5b00;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--cream);
+      color: var(--navy);
+      font-family: "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      position: relative;
+      min-height: 100vh;
+      background-color: var(--cream);
+      overflow-x: clip;
+    }
+
+    /* Bold TECHFUND Navy + Amber Geometry physically behind the frosted crystal slabs */
+    .geo-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .navy-diagonal-band {
+      position: absolute;
+      top: -40px;
+      left: -8%;
+      width: 116%;
+      height: 410px;
+      background: linear-gradient(118deg, #0b1a3d 0%, #11285e 62%, #0b1a3d 100%);
+      transform: rotate(-3.2deg);
+      transform-origin: top left;
+    }
+
+    .amber-hex-hero {
+      position: absolute;
+      top: 120px;
+      right: 4%;
+      width: 340px;
+      height: 340px;
+      opacity: 0.92;
+    }
+
+    .amber-hex-mid {
+      position: absolute;
+      top: 520px;
+      left: -60px;
+      width: 280px;
+      height: 280px;
+      opacity: 0.55;
+    }
+
+    .navy-pill-lower {
+      position: absolute;
+      bottom: -80px;
+      right: 12%;
+      width: 520px;
+      height: 220px;
+      border-radius: 9999px;
+      background: #0b1a3d;
+      opacity: 0.14;
+    }
+
+    .content { position: relative; z-index: 2; }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .nav-wrap {
+      position: sticky;
+      top: 14px;
+      z-index: 30;
+      padding: 0 20px;
+    }
+
+    .glass-nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: rgba(251, 245, 235, 0.2);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 16px 40px rgba(4, 10, 26, 0.3);
+      border-radius: 9999px;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: #fbf5eb;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(251, 245, 235, 0.88);
+    }
+
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+    }
+
+    .glass-slab {
+      background: rgba(255, 252, 246, 0.58);
+      backdrop-filter: blur(30px) saturate(180%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      border-radius: 20px;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(11, 26, 61, 0.08),
+        0 24px 56px rgba(11, 26, 61, 0.16);
+    }
+
+    .glass-card {
+      background: rgba(255, 252, 246, 0.5);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1.5px solid rgba(255, 255, 255, 0.74);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        0 18px 42px rgba(11, 26, 61, 0.14);
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .glass-card:hover {
+      background: rgba(255, 252, 246, 0.72);
+      border-color: #ffffff;
+      transform: translateY(-3px);
+    }
+
+    .glass-card.active {
+      background: rgba(255, 252, 246, 0.84);
+      border-color: var(--amber);
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: var(--navy);
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 13px;
+      font-family: inherit;
+      padding: 9px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 24px rgba(11, 26, 61, 0.2);
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .btn-amber:hover { background: #ffb02e; transform: translateY(-1px); }
+
+    .btn-hero-glass {
+      background: rgba(251, 245, 235, 0.14);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #fbf5eb;
+      border: 1px solid rgba(251, 245, 235, 0.38);
+      border-radius: 9999px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .btn-hero-glass:hover { background: rgba(251, 245, 235, 0.24); transform: translateY(-1px); }
+
+    .badge-navy {
+      display: inline-flex;
+      align-items: center;
+      background: var(--navy);
+      color: #fbf5eb;
+      border-radius: 9999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-amber {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 158, 0, 0.22);
+      color: var(--amber-deep);
+      border: 1px solid rgba(255, 158, 0, 0.55);
+      border-radius: 9999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-muted {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(11, 26, 61, 0.08);
+      color: var(--navy-muted);
+      border: 1px solid rgba(11, 26, 61, 0.14);
+      border-radius: 9999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    .main-stack {
+      padding: 40px 24px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 24px;
+      align-items: end;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .hero-copy h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(28px, 4.2vw, 46px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: #fbf5eb;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      color: rgba(251, 245, 235, 0.86);
+      font-size: 15px;
+      max-width: 560px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .hero-actions { justify-content: flex-start; }
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .cards-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi-cell {
+      padding: 20px;
+      border-right: 1px solid rgba(11, 26, 61, 0.12);
+    }
+
+    .kpi-cell:last-child { border-right: 0; }
+
+    @media (max-width: 720px) {
+      .kpi-cell:nth-child(2n) { border-right: 0; }
+      .kpi-cell:nth-child(1), .kpi-cell:nth-child(2) { border-bottom: 1px solid rgba(11, 26, 61, 0.12); }
+    }
+
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .glass-dock {
+      display: inline-flex;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 9999px;
+      background: rgba(255, 252, 246, 0.54);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .glass-dock::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      padding: 8px 18px;
+      border: 0;
+      border-radius: 9999px;
+      background: transparent;
+      color: var(--navy-soft);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .tab-btn:hover { color: var(--navy); }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fbf5eb;
+    }
+
+    .panel-pad { padding: 24px; }
+    .hidden { display: none !important; }
+
+    .finding-row {
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(11, 26, 61, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .finding-row:first-child { padding-top: 0; }
+    .finding-row:last-child { padding-bottom: 0; border-bottom: 0; }
+
+    .code-navy {
+      margin: 0;
+      padding: 18px 20px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.72;
+      background: rgba(11, 26, 61, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fbf5eb;
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: rgba(11, 26, 61, 0.94);
+      backdrop-filter: blur(18px);
+      color: #fbf5eb;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.18s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="geo-backdrop" aria-hidden="true">
+      <div class="navy-diagonal-band"></div>
+      <svg class="amber-hex-hero" viewBox="0 0 240 240">
+        <polygon points="120,10 220,68 220,172 120,230 20,172 20,68" fill="#ff9e00" />
+      </svg>
+      <svg class="amber-hex-mid" viewBox="0 0 240 240">
+        <polygon points="120,10 220,68 220,172 120,230 20,172 20,68" fill="#ff9e00" />
+      </svg>
+      <div class="navy-pill-lower"></div>
+    </div>
+
+    <div class="nav-wrap">
+      <header class="glass-nav">
+        <div class="nav-brand">
+          <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+            <polygon points="14,1.5 25,7.8 25,20.2 14,26.5 3,20.2 3,7.8" fill="#ff9e00" stroke="#0b1a3d" stroke-width="1.3" />
+            <text x="14" y="16.5" text-anchor="middle" fill="#0b1a3d" font-size="8.5" font-weight="800" font-family="Poppins, sans-serif">TF</text>
+          </svg>
+          <div>
+            <strong style="font-size: 14px; color: #ffffff;">TECHFUND</strong>
+            <span style="font-size: 12px; margin-left: 6px; color: rgba(251,245,235,0.82);">Hi AUDIT Agent</span>
+          </div>
+        </div>
+        <nav class="nav-links" aria-label="Audit capabilities">
+          <span>AI AppSec Triage</span>
+          <span>Taint Trace</span>
+          <span>CyberGym 90.6%</span>
+        </nav>
+        <button id="export-btn" type="button" class="btn-amber">Export Report</button>
+      </header>
+    </div>
+
+    <main class="content container main-stack">
+      <section class="hero-grid">
+        <div class="hero-copy">
+          <span style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px; border-radius: 9999px; font-size: 12px; font-weight: 700; background: rgba(255,158,0,0.22); border: 1px solid rgba(255,158,0,0.62); color: #ffb43b;">
+            <span style="width: 6px; height: 6px; border-radius: 9999px; background: #ff9e00;"></span>
+            HI AUDIT AGENT · AI SECURITY TRIAGE
+          </span>
+          <h1>
+            Separate real AI exploits<br />from static noise.
+          </h1>
+          <p>
+            Traces request-to-sink taint paths across LLM tool calls and MCP endpoints, suppresses false positives before developers see them, and outputs verified patch diffs with regression tests.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button id="run-scan-btn" type="button" class="btn-amber">Run Taint Triage</button>
+          <button id="toggle-fp-btn" type="button" class="btn-hero-glass">Hide False Positives: OFF</button>
+        </div>
+      </section>
+
+      <section class="cards-grid" id="scenario-list">
+        <button type="button" data-sc="prompt_tool" class="glass-card active">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 12px; font-weight: 700; color: var(--navy-soft);">OWASP LLM01</span>
+            <span class="badge-navy">Exploitable</span>
+          </div>
+          <div style="font-size: 15px; font-weight: 700; color: var(--navy);">Prompt Injection -> Tool Exec</div>
+          <div style="font-size: 12.5px; margin-top: 6px; color: var(--navy-soft);">Untrusted doc content reaches raw SQL tool handler without allowlist.</div>
+        </button>
+        <button type="button" data-sc="agent_ssrf" class="glass-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 12px; font-weight: 700; color: var(--navy-soft);">CWE-918 · SSRF</span>
+            <span class="badge-amber">High Risk</span>
+          </div>
+          <div style="font-size: 15px; font-weight: 700; color: var(--navy);">Agent Web Fetcher SSRF</div>
+          <div style="font-size: 12.5px; margin-top: 6px; color: var(--navy-soft);">LLM browsing tool reaches 169.254.169.254 metadata without CIDR block.</div>
+        </button>
+        <button type="button" data-sc="tool_rbac" class="glass-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 12px; font-weight: 700; color: var(--navy-soft);">OWASP LLM08</span>
+            <span class="badge-navy">Exploitable</span>
+          </div>
+          <div style="font-size: 15px; font-weight: 700; color: var(--navy);">Missing RBAC on MCP Action</div>
+          <div style="font-size: 12.5px; margin-top: 6px; color: var(--navy-soft);">Refund tool runs with admin service key instead of verified caller scope.</div>
+        </button>
+      </section>
+
+      <section class="glass-slab kpi-grid">
+        <div class="kpi-cell">
+          <div style="font-size: 12px; font-weight: 600; color: var(--navy-muted);">Confirmed Exploitable</div>
+          <div id="kpi-confirmed" style="font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--navy);">1 Path</div>
+        </div>
+        <div class="kpi-cell">
+          <div style="font-size: 12px; font-weight: 600; color: var(--navy-muted);">False Positives Filtered</div>
+          <div id="kpi-fp" style="font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--amber-deep);">2 Suppressed</div>
+        </div>
+        <div class="kpi-cell">
+          <div style="font-size: 12px; font-weight: 600; color: var(--navy-muted);">Advisory Class</div>
+          <div id="kpi-cve" style="font-size: 20px; font-weight: 700; margin-top: 6px; color: var(--navy);">OWASP-LLM01</div>
+        </div>
+        <div class="kpi-cell">
+          <div style="font-size: 12px; font-weight: 600; color: var(--navy-muted);">Remediation</div>
+          <div style="font-size: 20px; font-weight: 700; margin-top: 6px; color: var(--navy);">Patch + PoC Ready</div>
+        </div>
+      </section>
+
+      <section>
+        <div class="tab-row">
+          <div class="glass-dock" role="tablist">
+            <button type="button" data-tab="taint" class="tab-btn active" role="tab">1. Taint Flow &amp; Findings</button>
+            <button type="button" data-tab="patch" class="tab-btn" role="tab">2. Remediation Patch Diff</button>
+            <button type="button" data-tab="poc" class="tab-btn" role="tab">3. Exploit PoC &amp; Test</button>
+          </div>
+          <span id="file-pill" class="badge-muted">mcp/tools/execute_query.py</span>
+        </div>
+
+        <div id="panel-taint" class="glass-slab panel-pad">
+          <div style="margin-bottom: 20px;">
+            <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--navy-muted); margin-bottom: 12px;">
+              Request-to-Sink Taint Trace
+            </div>
+            <svg viewBox="0 0 680 94" style="width: 100%; height: auto;" role="img" aria-label="Request to sink taint flow">
+              <line x1="158" y1="47" x2="248" y2="47" stroke="#ff9e00" stroke-width="2" />
+              <line x1="418" y1="47" x2="508" y2="47" stroke="#0b1a3d" stroke-width="2" stroke-dasharray="4 3" />
+              <rect x="8" y="17" width="150" height="60" rx="12" fill="rgba(255,253,249,0.88)" stroke="rgba(11,26,61,0.18)" stroke-width="1.3" />
+              <text x="22" y="39" fill="#526080" font-size="10" font-weight="700">SOURCE</text>
+              <text id="taint-src" x="22" y="58" fill="#0b1a3d" font-size="12" font-weight="700">Untrusted Doc Input</text>
+              <rect x="248" y="17" width="170" height="60" rx="12" fill="rgba(255,158,0,0.22)" stroke="#ff9e00" stroke-width="1.4" />
+              <text x="262" y="39" fill="#9c5b00" font-size="10" font-weight="700">PROPAGATION</text>
+              <text id="taint-mid" x="262" y="58" fill="#0b1a3d" font-size="12" font-weight="700">LLM Tool Args (Raw)</text>
+              <rect x="508" y="17" width="164" height="60" rx="12" fill="#0b1a3d" stroke="#0b1a3d" stroke-width="1.4" />
+              <text x="522" y="39" fill="#ff9e00" font-size="10" font-weight="700">DANGEROUS SINK</text>
+              <text id="taint-sink" x="522" y="58" fill="#fbf5eb" font-size="12" font-weight="700">db.execute(sql)</text>
+            </svg>
+          </div>
+          <div id="findings-container"></div>
+        </div>
+
+        <div id="panel-patch" class="glass-slab panel-pad hidden">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <strong style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--navy-muted);">Developer-Ready Patch Diff</strong>
+            <button id="copy-patch-btn" type="button" class="badge-navy" style="border: 0; cursor: pointer;">Copy Patch</button>
+          </div>
+          <pre id="patch-code" class="code-navy"></pre>
+        </div>
+
+        <div id="panel-poc" class="glass-slab panel-pad hidden">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <strong style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--navy-muted);">Exploit PoC &amp; Regression Test</strong>
+            <button id="copy-poc-btn" type="button" class="badge-navy" style="border: 0; cursor: pointer;">Copy Test</button>
+          </div>
+          <pre id="poc-code" class="code-navy"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const state = {
+      scenarioId: "prompt_tool",
+      hideFalsePositives: false,
+      latest: null,
+    };
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderTriage(t) {
+      state.latest = t;
+      document.getElementById("kpi-confirmed").textContent = `${t.confirmedCount} ${t.confirmedCount === 1 ? "Path" : "Paths"}`;
+      document.getElementById("kpi-fp").textContent = `${t.suppressedCount} Suppressed`;
+      document.getElementById("kpi-cve").textContent = t.advisory;
+      document.getElementById("file-pill").textContent = t.file;
+      document.getElementById("taint-src").textContent = t.taint.source;
+      document.getElementById("taint-mid").textContent = t.taint.propagation;
+      document.getElementById("taint-sink").textContent = t.taint.sink;
+
+      document.getElementById("findings-container").innerHTML = t.findings.map((f) => {
+        const cls = f.badgeStyle === "navy" ? "badge-navy" : f.badgeStyle === "amber" ? "badge-amber" : "badge-muted";
+        return `
+          <div class="finding-row">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+              <span class="${cls}">${esc(f.label)}</span>
+              <strong style="font-size: 14px; color: var(--navy);">${esc(f.title)}</strong>
+            </div>
+            <p style="margin: 0; font-size: 13.5px; color: var(--navy-soft);">${esc(f.detail)}</p>
+            <div style="font-size: 12.5px; font-weight: 600; color: var(--amber-deep);">Action: ${esc(f.action)}</div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("patch-code").textContent = t.patchDiff;
+      document.getElementById("poc-code").textContent = t.pocTest;
+    }
+
+    async function fetchTriage(notify = false) {
+      const res = await fetch("/api/triage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          scenarioId: state.scenarioId,
+          hideFalsePositives: state.hideFalsePositives,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        toast(json.error || "Triage failed");
+        return;
+      }
+      renderTriage(json.triage);
+      if (notify) toast(`Taint triage completed for ${json.triage.file}`);
+    }
+
+    document.querySelectorAll("#scenario-list .glass-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#scenario-list .glass-card").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.scenarioId = btn.dataset.sc;
+        fetchTriage(false);
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["taint", "patch", "poc"].forEach((id) => {
+          document.getElementById("panel-" + id).classList.toggle("hidden", id !== tab);
+        });
+      });
+    });
+
+    document.getElementById("toggle-fp-btn").addEventListener("click", (e) => {
+      state.hideFalsePositives = !state.hideFalsePositives;
+      e.target.textContent = `Hide False Positives: ${state.hideFalsePositives ? "ON" : "OFF"}`;
+      fetchTriage(false);
+      toast(state.hideFalsePositives ? "False positives hidden" : "Showing all raw alerts");
+    });
+
+    document.getElementById("run-scan-btn").addEventListener("click", () => fetchTriage(true));
+
+    document.getElementById("copy-patch-btn").addEventListener("click", () => {
+      if (state.latest && navigator.clipboard) {
+        navigator.clipboard.writeText(state.latest.patchDiff).catch(() => {});
+        toast("Remediation patch copied");
+      }
+    });
+
+    document.getElementById("copy-poc-btn").addEventListener("click", () => {
+      if (state.latest && navigator.clipboard) {
+        navigator.clipboard.writeText(state.latest.pocTest).catch(() => {});
+        toast("Regression test copied");
+      }
+    });
+
+    document.getElementById("export-btn").addEventListener("click", () => {
+      if (state.latest && navigator.clipboard) {
+        navigator.clipboard.writeText(state.latest.exportMarkdown).catch(() => {});
+        toast("Audit report Markdown copied");
+      }
+    });
+
+    fetch("/api/scenarios")
+      .then((r) => r.json())
+      .then((data) => renderTriage(data.triage))
+      .catch(() => toast("Failed to load initial scenarios"));
+  </script>
+</body>
+</html>
